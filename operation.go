@@ -438,6 +438,8 @@ const (
 	maxLengthTag        = "maxLength"
 	multipleOfTag       = "multipleOf"
 	readOnlyTag         = "readonly"
+	nullableTag         = "nullable"
+	deprecatedTag       = "deprecated"
 	extensionsTag       = "extensions"
 	collectionFormatTag = "collectionFormat"
 	patternTag          = "pattern"

@@ -609,6 +609,8 @@ Field Name | Type | Description
 <a name="parameterCollectionFormat"></a>collectionFormat | `string` |Determines the format of the array if type array is used. Possible values are: <ul><li>`csv` - comma separated values `foo,bar`. <li>`ssv` - space separated values `foo bar`. <li>`tsv` - tab separated values `foo\tbar`. <li>`pipes` - pipe separated values <code>foo&#124;bar</code>. <li>`multi` - corresponds to multiple parameter instances instead of multiple values for a single instance `foo=bar&foo=baz`. This is valid only for parameters [`in`](#parameterIn) "query" or "formData". </ul> Default value is `csv`.
 <a name="parameterExample"></a>example | * | Declares the example for the parameter value
 <a name="parameterExtensions"></a>extensions | `string` | Add extension to parameters.
+<a name="parameterNullable"></a>nullable | `boolean` | OpenAPI 3.1+ only. `nullable:"true"` lets a struct field be `null`: an inline schema gets `null` in its `type` (and in its `enum`), a `$ref` becomes `anyOf: [$ref, {type: null}]`.
+<a name="parameterDeprecated"></a>deprecated | `boolean` | OpenAPI 3.1+ only. `deprecated:"true"` marks a struct field as deprecated.
 
 ### Future
 

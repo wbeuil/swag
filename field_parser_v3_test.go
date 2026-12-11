@@ -556,6 +556,75 @@ func TestDefaultFieldParserV3(t *testing.T) {
 		assert.Equal(t, true, schema.Spec.ReadOnly)
 	})
 
+	t.Run("Nullable tag", func(t *testing.T) {
+		t.Parallel()
+
+		schema := openapi.NewSchemaSpec()
+		schema.Spec.Type = &openapi.SingleOrArray[string]{STRING}
+		err := newTagBaseFieldParserV3(
+			&Parser{},
+			&ast.File{Name: &ast.Ident{Name: "test"}},
+			&ast.Field{Tag: &ast.BasicLit{
+				Value: `json:"test" nullable:"true" enums:"a,b"`,
+			}},
+		).ComplementSchema(schema)
+		assert.NoError(t, err)
+		assert.Equal(t, &openapi.SingleOrArray[string]{STRING, "null"}, schema.Spec.Type)
+		assert.Equal(t, []any{"a", "b", nil}, schema.Spec.Enum)
+		assert.Nil(t, schema.Spec.Extensions)
+	})
+
+	t.Run("Nullable tag keeps a listed null once", func(t *testing.T) {
+		t.Parallel()
+
+		schema := openapi.NewSchemaSpec()
+		schema.Spec.Type = &openapi.SingleOrArray[string]{STRING, "null"}
+		schema.Spec.Enum = []any{"a", nil}
+		err := newTagBaseFieldParserV3(
+			&Parser{},
+			&ast.File{Name: &ast.Ident{Name: "test"}},
+			&ast.Field{Tag: &ast.BasicLit{
+				Value: `json:"test" nullable:"true"`,
+			}},
+		).ComplementSchema(schema)
+		assert.NoError(t, err)
+		assert.Equal(t, &openapi.SingleOrArray[string]{STRING, "null"}, schema.Spec.Type)
+		assert.Equal(t, []any{"a", nil}, schema.Spec.Enum)
+	})
+
+	t.Run("Nullable tag false", func(t *testing.T) {
+		t.Parallel()
+
+		schema := openapi.NewSchemaSpec()
+		schema.Spec.Type = &openapi.SingleOrArray[string]{STRING}
+		err := newTagBaseFieldParserV3(
+			&Parser{},
+			&ast.File{Name: &ast.Ident{Name: "test"}},
+			&ast.Field{Tag: &ast.BasicLit{
+				Value: `json:"test" nullable:"false"`,
+			}},
+		).ComplementSchema(schema)
+		assert.NoError(t, err)
+		assert.Equal(t, &openapi.SingleOrArray[string]{STRING}, schema.Spec.Type)
+	})
+
+	t.Run("Deprecated tag", func(t *testing.T) {
+		t.Parallel()
+
+		schema := openapi.NewSchemaSpec()
+		schema.Spec.Type = &openapi.SingleOrArray[string]{INTEGER}
+		err := newTagBaseFieldParserV3(
+			&Parser{},
+			&ast.File{Name: &ast.Ident{Name: "test"}},
+			&ast.Field{Tag: &ast.BasicLit{
+				Value: `json:"test" deprecated:"true"`,
+			}},
+		).ComplementSchema(schema)
+		assert.NoError(t, err)
+		assert.True(t, schema.Spec.Deprecated)
+		assert.Nil(t, schema.Spec.Extensions)
+	})
+
 	t.Run("OneOf tag", func(t *testing.T) {
 		t.Parallel()
 

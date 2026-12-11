@@ -718,3 +718,22 @@ func TestGetSchemaByRef(t *testing.T) {
 		assert.Equal(t, &openapi.Schema{}, result)
 	})
 }
+
+func TestParseNullableDeprecatedV3(t *testing.T) {
+	t.Parallel()
+
+	searchDir := "testdata/v3/nullable"
+
+	p := New(GenerateOpenAPI3Doc(true))
+
+	err := p.ParseAPI(searchDir, mainAPIFile, defaultParseDepth)
+	require.NoError(t, err)
+
+	expected, err := os.ReadFile(filepath.Join(searchDir, "expected.json"))
+	require.NoError(t, err)
+
+	result, err := json.Marshal(p.openAPI)
+	require.NoError(t, err)
+
+	assert.JSONEq(t, string(expected), string(result))
+}

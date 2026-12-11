@@ -6,6 +6,9 @@ import (
 	"github.com/wbeuil/openapi"
 )
 
+// nullType is the JSON Schema type of the null value.
+const nullType = "null"
+
 // PrimitiveSchemaV3 build a primitive schema.
 func PrimitiveSchemaV3(refType string) *openapi.RefOrSpec[openapi.Schema] {
 	result := openapi.NewSchemaSpec()

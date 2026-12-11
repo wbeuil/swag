@@ -1,9 +1,11 @@
 package swag
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -134,11 +136,23 @@ func (ps *tagBaseFieldParserV3) ComplementSchema(schema *openapi.RefOrSpec[opena
 		return fmt.Errorf("invalid type for field: %s", ps.field.Names[0])
 	}
 
+	nullable := ps.tag.Get(nullableTag) == "true"
+
 	if schema.Ref != nil { //IsRefSchema(schema)
 		var newSchema = openapi.Schema{}
 		err := ps.complementSchema(&newSchema, types, ps.p.getSchemaByRef(schema.Ref))
 		if err != nil {
 			return err
+		}
+		if nullable {
+			// A $ref cannot take a type: the null branch goes next to it.
+			appendNullEnum(&newSchema)
+			newSchema.AnyOf = []*openapi.RefOrSpec[openapi.Schema]{
+				{Ref: schema.Ref},
+				PrimitiveSchemaV3(nullType),
+			}
+			*schema = openapi.RefOrSpec[openapi.Schema]{Spec: &newSchema}
+			return nil
 		}
 		if !reflect.ValueOf(newSchema).IsZero() {
 			if newSchema.Extensions == nil {
@@ -150,7 +164,42 @@ func (ps *tagBaseFieldParserV3) ComplementSchema(schema *openapi.RefOrSpec[opena
 		return nil
 	}
 
-	return ps.complementSchema(schema.Spec, types, nil)
+	err := ps.complementSchema(schema.Spec, types, nil)
+	if err != nil {
+		return err
+	}
+
+	if nullable {
+		return setNullable(schema.Spec)
+	}
+
+	return nil
+}
+
+// setNullable lets an inline schema take null: OpenAPI 3.1 dropped the
+// nullable keyword, so null joins the type list.
+func setNullable(schema *openapi.Schema) error {
+	if schema.Type == nil || len(*schema.Type) == 0 {
+		return errors.New("nullable tag requires a type or a $ref")
+	}
+
+	if !slices.Contains(*schema.Type, nullType) {
+		schema.Type.Add(nullType)
+	}
+
+	appendNullEnum(schema)
+
+	return nil
+}
+
+// appendNullEnum lists null in an enum: an enum names every value the
+// instance may take, so without null it would still reject null.
+func appendNullEnum(schema *openapi.Schema) {
+	if len(schema.Enum) == 0 || slices.Contains(schema.Enum, any(nil)) {
+		return
+	}
+
+	schema.Enum = append(schema.Enum, nil)
 }
 
 // complementSchema complement schema with field properties
@@ -307,6 +356,7 @@ func (ps *tagBaseFieldParserV3) complementSchema(schema *openapi.Schema, types [
 	}
 
 	schema.ReadOnly = ps.tag.Get(readOnlyTag) == "true"
+	schema.Deprecated = ps.tag.Get(deprecatedTag) == "true"
 
 	defaultTagValue := ps.tag.Get(defaultTag)
 	if defaultTagValue != "" {
