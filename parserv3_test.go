@@ -737,3 +737,26 @@ func TestParseNullableDeprecatedV3(t *testing.T) {
 
 	assert.JSONEq(t, string(expected), string(result))
 }
+
+// The form tag names a struct's query parameters; it must not also reach
+// their schemas as a "form" key, which no OpenAPI reader knows.
+func TestParseFormQueryHasNoFormKeyV3(t *testing.T) {
+	t.Parallel()
+
+	p := New(GenerateOpenAPI3Doc(true))
+	require.NoError(t, p.ParseAPI("testdata/v3/form_query", mainAPIFile, defaultParseDepth))
+
+	result, err := json.Marshal(p.openAPI.Paths.Spec.Paths["/items"].Spec.Spec.Get.Spec.Parameters)
+	require.NoError(t, err)
+
+	var params []map[string]any
+	require.NoError(t, json.Unmarshal(result, &params))
+
+	names := make([]string, 0, len(params))
+	for _, param := range params {
+		names = append(names, param["name"].(string))
+		assert.NotContains(t, param["schema"], "form", param["name"])
+	}
+
+	assert.Equal(t, []string{"pageNumber", "q"}, names)
+}

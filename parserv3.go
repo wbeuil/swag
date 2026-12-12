@@ -1137,12 +1137,9 @@ func (p *Parser) parseStructFieldV3(file *ast.File, field *ast.Field) (map[strin
 		tagRequired = append(tagRequired, fieldName)
 	}
 
-	if formName := ps.FormName(); len(formName) > 0 && schema != nil && schema.Spec != nil {
-		if schema.Spec.Extensions == nil {
-			schema.Spec.Extensions = make(map[string]any)
-		}
-		schema.Spec.Extensions[formTag] = formName
-	}
+	// The form tag already named the property (FormName wins over json), and
+	// a struct's query parameters take that name: no "form" key on the
+	// schema, which is neither an OpenAPI nor a JSON Schema keyword.
 
 	return map[string]*openapi.RefOrSpec[openapi.Schema]{fieldName: schema}, tagRequired, nil
 }
