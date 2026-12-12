@@ -134,6 +134,9 @@ type Config struct {
 	// RequiredByDefault set validation required for all fields by default
 	RequiredByDefault bool
 
+	// SkipEnumVarNames leaves x-enum-varnames out of the spec
+	SkipEnumVarNames bool
+
 	// OverridesFile defines global type overrides.
 	OverridesFile string
 
@@ -243,6 +246,7 @@ func (g *Gen) Build(config *Config) error {
 	p.ParseVendor = config.ParseVendor
 	p.ParseInternal = config.ParseInternal
 	p.RequiredByDefault = config.RequiredByDefault
+	p.SkipEnumVarNames = config.SkipEnumVarNames
 	p.HostState = config.State
 	p.ParseFuncBody = config.ParseFuncBody
 

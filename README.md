@@ -134,6 +134,7 @@ OPTIONS:
    --generatedTime                        Generate timestamp at the top of docs.go, disabled by default (default: false)
    --parseDepth value                     Dependency parse depth (default: 100)
    --requiredByDefault                    Set validation required for all fields by default (default: false)
+   --skipEnumVarNames                     Leave x-enum-varnames (the Go names of enum constants) out of the spec (default: false)
    --instanceName value                   This parameter can be used to name different swagger document instances. It is optional.
    --overridesFile value                  File to read global type overrides from. (default: ".swaggo")
    --parseGoList                          Parse dependency via 'go list' (default: true)

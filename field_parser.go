@@ -445,7 +445,9 @@ func (ps *tagBaseFieldParser) complementSchema(schema *spec.Schema, types []stri
 			field.enumVarNames = append(field.enumVarNames, v)
 		}
 
-		if field.schemaType == ARRAY {
+		if ps.p.SkipEnumVarNames {
+			// Go constant names stay out of the spec.
+		} else if field.schemaType == ARRAY {
 			// Add the var names in the items schema
 			if schema.Items.Schema.Extensions == nil {
 				schema.Items.Schema.Extensions = map[string]interface{}{}

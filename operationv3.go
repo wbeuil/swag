@@ -636,12 +636,13 @@ func setSchemaExampleV3(param *openapi.Schema, schemaType string, value string) 
 		return nil
 	}
 
+	// OpenAPI 3.1 deprecated the schema's example for JSON Schema's examples.
 	switch v := val.(type) {
 	case string:
 		//  replaces \r \n \t in example string values.
-		param.Example = strings.NewReplacer(`\r`, "\r", `\n`, "\n", `\t`, "\t").Replace(v)
+		param.Examples = []any{strings.NewReplacer(`\r`, "\r", `\n`, "\n", `\t`, "\t").Replace(v)}
 	default:
-		param.Example = val
+		param.Examples = []any{val}
 	}
 
 	return nil

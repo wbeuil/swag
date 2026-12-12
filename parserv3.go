@@ -869,7 +869,9 @@ func (p *Parser) ParseDefinitionV3(typeSpecDef *TypeSpecDef) (*SchemaV3, error) 
 			definition.Spec.Extensions = make(map[string]any)
 		}
 
-		definition.Spec.Extensions[enumVarNamesExtension] = varNames
+		if !p.SkipEnumVarNames {
+			definition.Spec.Extensions[enumVarNamesExtension] = varNames
+		}
 		if len(enumComments) > 0 {
 			definition.Spec.Extensions[enumCommentsExtension] = enumComments
 		}

@@ -22,7 +22,7 @@ func TestDefaultFieldParserV3(t *testing.T) {
 			}},
 		).ComplementSchema(schema)
 		assert.NoError(t, err)
-		assert.Equal(t, "one", schema.Spec.Example)
+		assert.Equal(t, []any{"one"}, schema.Spec.Examples)
 
 		schema = openapi.NewSchemaSpec()
 		schema.Spec.Type = &openapi.SingleOrArray[string]{STRING}
@@ -34,7 +34,7 @@ func TestDefaultFieldParserV3(t *testing.T) {
 			}},
 		).ComplementSchema(schema)
 		assert.NoError(t, err)
-		assert.Equal(t, "", schema.Spec.Example)
+		assert.Equal(t, []any{""}, schema.Spec.Examples)
 
 		schema = openapi.NewSchemaSpec()
 		schema.Spec.Type = &openapi.SingleOrArray[string]{"float"}
@@ -273,7 +273,7 @@ func TestDefaultFieldParserV3(t *testing.T) {
 		assert.Equal(t, []interface{}{"image", "video"}, componentSchema.Spec.Enum)
 		assert.Equal(t, []string{"PostTypeImage", "PostTypeVideo"}, componentSchema.Spec.Extensions[enumVarNamesExtension])
 		if assert.NotNil(t, schema.Spec) {
-			assert.Equal(t, "video", schema.Spec.Example)
+			assert.Equal(t, []any{"video"}, schema.Spec.Examples)
 			assert.Equal(t, "#/components/schemas/PostType", schema.Spec.Extensions["$ref"])
 			assert.Empty(t, schema.Spec.Enum)
 		}

@@ -32,6 +32,7 @@ const (
 	noParseInternalFlag      = "no-parseInternal"
 	generatedTimeFlag        = "generatedTime"
 	requiredByDefaultFlag    = "requiredByDefault"
+	skipEnumVarNamesFlag     = "skipEnumVarNames"
 	parseDepthFlag           = "parseDepth"
 	instanceNameFlag         = "instanceName"
 	overridesFileFlag        = "overridesFile"
@@ -144,6 +145,10 @@ var initFlags = []cli.Flag{
 	&cli.BoolFlag{
 		Name:  requiredByDefaultFlag,
 		Usage: "Set validation required for all fields by default",
+	},
+	&cli.BoolFlag{
+		Name:  skipEnumVarNamesFlag,
+		Usage: "Leave x-enum-varnames (the Go names of enum constants) out of the spec",
 	},
 	&cli.StringFlag{
 		Name:  instanceNameFlag,
@@ -296,6 +301,7 @@ func initAction(ctx *cli.Context) error {
 		ParseInternal:       ctx.Bool(parseInternalFlag) && !ctx.Bool(noParseInternalFlag),
 		GeneratedTime:       ctx.Bool(generatedTimeFlag),
 		RequiredByDefault:   ctx.Bool(requiredByDefaultFlag),
+		SkipEnumVarNames:    ctx.Bool(skipEnumVarNamesFlag),
 		CodeExampleFilesDir: ctx.String(codeExampleFilesFlag),
 		ParseDepth:          ctx.Int(parseDepthFlag),
 		InstanceName:        ctx.String(instanceNameFlag),

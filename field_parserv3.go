@@ -368,7 +368,10 @@ func (ps *tagBaseFieldParserV3) complementSchema(schema *openapi.Schema, types [
 		field.defaultValue = value
 	}
 
-	schema.Example = field.exampleValue
+	// OpenAPI 3.1 deprecated the schema's example for JSON Schema's examples.
+	if field.exampleValue != nil {
+		schema.Examples = []any{field.exampleValue}
+	}
 
 	if field.schemaType != ARRAY {
 		schema.Format = field.formatType
@@ -392,7 +395,9 @@ func (ps *tagBaseFieldParserV3) complementSchema(schema *openapi.Schema, types [
 			field.enumVarNames = append(field.enumVarNames, v)
 		}
 
-		if field.schemaType == ARRAY {
+		if ps.p.SkipEnumVarNames {
+			// Go constant names stay out of the spec.
+		} else if field.schemaType == ARRAY {
 			// Add the var names in the items schema
 			if schema.Items.Schema.Spec.Extensions == nil {
 				schema.Items.Schema.Spec.Extensions = map[string]interface{}{}
@@ -431,7 +436,10 @@ func (ps *tagBaseFieldParserV3) complementSchema(schema *openapi.Schema, types [
 		// For Array only
 		schema.MaxItems = field.maxItems
 		schema.MinItems = field.minItems
-		schema.UniqueItems = &field.unique
+		// false is the JSON Schema default: write the keyword only when set.
+		if field.unique {
+			schema.UniqueItems = &field.unique
+		}
 
 		if schema.Items.Schema.Ref != nil {
 			itemRef = schema.Items.Schema.Ref

@@ -1884,7 +1884,7 @@ func TestParseParamCommentBySchemaExampleStringV3(t *testing.T) {
 	assert.NotNil(t, requestBodySpec)
 	assert.Equal(t, "Some ID", requestBodySpec.Description)
 	assert.True(t, requestBodySpec.Required)
-	assert.Equal(t, "True feelings", requestBodySpec.Content["text/plain"].Spec.Schema.Spec.Example)
+	assert.Equal(t, []any{"True feelings"}, requestBodySpec.Content["text/plain"].Spec.Schema.Spec.Examples)
 	assert.Equal(t, &typeString, requestBodySpec.Content["text/plain"].Spec.Schema.Spec.Type)
 }
 
@@ -1900,16 +1900,16 @@ func TestParseParamCommentBySchemaExampleUnsupportedTypeV3(t *testing.T) {
 
 	param.Schema = openapi.NewSchemaSpec()
 	setSchemaExampleV3(param.Schema.Spec, STRING, "string value")
-	assert.Equal(t, "string value", param.Schema.Spec.Example)
+	assert.Equal(t, []any{"string value"}, param.Schema.Spec.Examples)
 
 	setSchemaExampleV3(param.Schema.Spec, INTEGER, "10")
-	assert.Equal(t, 10, param.Schema.Spec.Example)
+	assert.Equal(t, []any{10}, param.Schema.Spec.Examples)
 
 	setSchemaExampleV3(param.Schema.Spec, NUMBER, "10")
-	assert.Equal(t, float64(10), param.Schema.Spec.Example)
+	assert.Equal(t, []any{float64(10)}, param.Schema.Spec.Examples)
 
 	setSchemaExampleV3(param.Schema.Spec, STRING, "string \\r\\nvalue")
-	assert.Equal(t, "string \r\nvalue", param.Schema.Spec.Example)
+	assert.Equal(t, []any{"string \r\nvalue"}, param.Schema.Spec.Examples)
 }
 
 func TestParseParamArrayWithEnumsV3(t *testing.T) {

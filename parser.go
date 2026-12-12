@@ -187,6 +187,10 @@ type Parser struct {
 	// RequiredByDefault set validation required for all fields by default
 	RequiredByDefault bool
 
+	// SkipEnumVarNames leaves out x-enum-varnames, the Go names of enum
+	// constants, which only a Go-aware generator reads.
+	SkipEnumVarNames bool
+
 	// structStack stores full names of the structures that were already parsed or are being parsed now
 	structStack []*TypeSpecDef
 
@@ -1726,7 +1730,9 @@ func (parser *Parser) ParseDefinition(typeSpecDef *TypeSpecDef) (*Schema, error)
 		if definition.Extensions == nil {
 			definition.Extensions = make(spec.Extensions)
 		}
-		definition.Extensions[enumVarNamesExtension] = varnames
+		if !parser.SkipEnumVarNames {
+			definition.Extensions[enumVarNamesExtension] = varnames
+		}
 		if len(enumComments) > 0 {
 			definition.Extensions[enumCommentsExtension] = enumComments
 		}

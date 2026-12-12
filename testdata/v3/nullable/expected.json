@@ -108,11 +108,12 @@
                         "type": [
                             "array",
                             "null"
-                        ],
-                        "uniqueItems": false
+                        ]
                     },
                     "timeZone": {
-                        "example": "Europe/Paris",
+                        "examples": [
+                            "Europe/Paris"
+                        ],
                         "type": [
                             "string",
                             "null"
