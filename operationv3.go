@@ -1080,7 +1080,10 @@ func (o *OperationV3) ParseEmptyResponseComment(commentLine string) error {
 // AddResponse add a response for a code.
 // If the code is already exist, it will merge with the old one:
 // 1. The description will be replaced by the new one if the new one is not empty.
-// 2. The content schema will be merged using `oneOf` if the new one is not empty.
+// 2. The content schema will be merged using `anyOf` if the new one is not empty:
+// nothing says the bodies are disjoint, and a body valid for two branches of a
+// oneOf is rejected. A @Discriminator makes them disjoint and turns it into a
+// oneOf (see ProcessDiscriminatorComment).
 func (o *OperationV3) AddResponse(code string, response *openapi.RefOrSpec[openapi.Extendable[openapi.Response]]) {
 	if response.Spec.Spec.Headers == nil {
 		response.Spec.Spec.Headers = make(map[string]*openapi.RefOrSpec[openapi.Extendable[openapi.Header]])
@@ -1129,12 +1132,12 @@ func (o *OperationV3) AddResponse(code string, response *openapi.RefOrSpec[opena
 						prevMediaType.Spec.Examples[k] = v
 					}
 				}
-				if prevSchema := prevMediaType.Spec.Schema; prevSchema.Ref != nil || prevSchema.Spec.OneOf == nil {
-					oneOfSchema := openapi.NewSchemaSpec()
-					oneOfSchema.Spec.OneOf = []*openapi.RefOrSpec[openapi.Schema]{prevSchema, newMediaType.Spec.Schema}
-					prevMediaType.Spec.Schema = oneOfSchema
+				if prevSchema := prevMediaType.Spec.Schema; prevSchema.Ref != nil || prevSchema.Spec.AnyOf == nil {
+					anyOfSchema := openapi.NewSchemaSpec()
+					anyOfSchema.Spec.AnyOf = []*openapi.RefOrSpec[openapi.Schema]{prevSchema, newMediaType.Spec.Schema}
+					prevMediaType.Spec.Schema = anyOfSchema
 				} else {
-					prevSchema.Spec.OneOf = append(prevSchema.Spec.OneOf, newMediaType.Spec.Schema)
+					prevSchema.Spec.AnyOf = append(prevSchema.Spec.AnyOf, newMediaType.Spec.Schema)
 				}
 			}
 		}
@@ -1351,6 +1354,7 @@ func parseDiscriminatorMapping(raw string) (map[string]string, error) {
 }
 
 // ProcessDiscriminatorComment applies the parsed discriminator to any oneOf schemas in the operation's responses and request body.
+// The anyOf that merges several bodies of one status becomes a oneOf: the discriminator makes its branches disjoint.
 func (o *OperationV3) ProcessDiscriminatorComment() error {
 	if o.discriminatorInfo == nil {
 		return nil
@@ -1385,6 +1389,9 @@ func applyDiscriminatorToContent(content map[string]*openapi.Extendable[openapi.
 			continue
 		}
 		s := mediaType.Spec.Schema
+		if s.Spec != nil && len(s.Spec.AnyOf) > 0 && len(s.Spec.OneOf) == 0 {
+			s.Spec.OneOf, s.Spec.AnyOf = s.Spec.AnyOf, nil
+		}
 		if s.Spec != nil && len(s.Spec.OneOf) > 0 {
 			s.Spec.Discriminator = d
 		}

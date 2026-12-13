@@ -2651,6 +2651,39 @@ func TestProcessDiscriminatorCommentWithMappingV3(t *testing.T) {
 	assert.Equal(t, "#/components/schemas/web.Dog", d.Mapping["dog"])
 }
 
+func TestProcessDiscriminatorCommentTurnsMergedAnyOfIntoOneOfV3(t *testing.T) {
+	t.Parallel()
+
+	operation := NewOperationV3(nil)
+	err := operation.ParseComment("/@Discriminator pet_type", nil)
+	require.NoError(t, err)
+
+	schema1 := openapi.NewSchemaRef(openapi.NewRef("#/components/schemas/web.Cat"))
+	schema2 := openapi.NewSchemaRef(openapi.NewRef("#/components/schemas/web.Dog"))
+	anyOfSchema := openapi.NewSchemaSpec()
+	anyOfSchema.Spec.AnyOf = []*openapi.RefOrSpec[openapi.Schema]{schema1, schema2}
+
+	response := openapi.NewResponseSpec()
+	response.Spec.Spec.Description = "OK"
+	response.Spec.Spec.Content = map[string]*openapi.Extendable[openapi.MediaType]{
+		"application/json": {
+			Spec: &openapi.MediaType{Schema: anyOfSchema},
+		},
+	}
+	operation.Responses.Spec.Response = map[string]*openapi.RefOrSpec[openapi.Extendable[openapi.Response]]{
+		"200": response,
+	}
+
+	err = operation.ProcessDiscriminatorComment()
+	require.NoError(t, err)
+
+	schema := operation.Responses.Spec.Response["200"].Spec.Spec.Content["application/json"].Spec.Schema
+	assert.Nil(t, schema.Spec.AnyOf)
+	assert.Equal(t, []*openapi.RefOrSpec[openapi.Schema]{schema1, schema2}, schema.Spec.OneOf)
+	require.NotNil(t, schema.Spec.Discriminator)
+	assert.Equal(t, "pet_type", schema.Spec.Discriminator.PropertyName)
+}
+
 func TestProcessDiscriminatorCommentSkipsNonOneOfV3(t *testing.T) {
 	t.Parallel()
 

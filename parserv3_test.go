@@ -499,7 +499,7 @@ func TestParseSimpleApiV3(t *testing.T) {
 		assert.Equal(t, expected, string(out))
 	})
 
-	t.Run("Test parse response oneOf", func(t *testing.T) {
+	t.Run("Test parse response anyOf", func(t *testing.T) {
 		t.Parallel()
 
 		assert.Contains(t, paths, "/pets/{id}")
@@ -512,7 +512,8 @@ func TestParseSimpleApiV3(t *testing.T) {
 		assert.Equal(t, []*openapi.RefOrSpec[openapi.Schema]{
 			{Ref: &openapi.Ref{Ref: "#/components/schemas/web.Cat"}},
 			{Ref: &openapi.Ref{Ref: "#/components/schemas/web.Dog"}},
-		}, rootSchema.OneOf)
+		}, rootSchema.AnyOf)
+		assert.Nil(t, rootSchema.OneOf)
 
 	})
 
