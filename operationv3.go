@@ -1006,6 +1006,7 @@ func (o *OperationV3) ParseResponseComment(commentLine string, astFile *ast.File
 	}
 
 	for _, codeStr := range strings.Split(matches[1], ",") {
+		codeDescription := description
 		if strings.EqualFold(codeStr, defaultTag) {
 			codeStr = ""
 		} else {
@@ -1013,13 +1014,16 @@ func (o *OperationV3) ParseResponseComment(commentLine string, astFile *ast.File
 			if err != nil {
 				return fmt.Errorf("can not parse response comment \"%s\"", commentLine)
 			}
-			if description == "" {
-				description = http.StatusText(code)
+			// A line without a description adds a body to a code already
+			// described: keep that description (AddResponse keeps it when the
+			// new one is empty) instead of overwriting it with the default.
+			if codeDescription == "" && o.Responses.Spec.Response[codeStr] == nil {
+				codeDescription = http.StatusText(code)
 			}
 		}
 
 		response := openapi.NewResponseSpec()
-		response.Spec.Spec.Description = description
+		response.Spec.Spec.Description = codeDescription
 
 		// Use per-response content type if specified, otherwise fall back to @Produce or default
 		if responseContentType != "" {

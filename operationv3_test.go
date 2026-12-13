@@ -268,6 +268,26 @@ func TestParseResponseCommentWithObjectTypeV3(t *testing.T) {
 	assert.Equal(t, "#/components/schemas/model.OrderRow", response.Spec.Spec.Content["application/json"].Spec.Schema.Ref.Ref)
 }
 
+func TestParseResponseCommentMergedKeepsTheFirstDescriptionV3(t *testing.T) {
+	t.Parallel()
+
+	parser := New()
+	operation := NewOperationV3(parser)
+	operation.parser.addTestType("model.Cat")
+	operation.parser.addTestType("model.Dog")
+
+	require.NoError(t, operation.ParseComment(`@Success 200 {object} model.Cat "A cat or a dog"`, nil))
+	require.NoError(t, operation.ParseComment(`@Success 200 {object} model.Dog`, nil))
+
+	response := operation.Responses.Spec.Response["200"]
+	assert.Equal(t, "A cat or a dog", response.Spec.Spec.Description)
+	assert.Len(t, response.Spec.Spec.Content["application/json"].Spec.Schema.Spec.AnyOf, 2)
+
+	other := NewOperationV3(parser)
+	require.NoError(t, other.ParseComment(`@Success 200 {object} model.Cat`, nil))
+	assert.Equal(t, "OK", other.Responses.Spec.Response["200"].Spec.Spec.Description)
+}
+
 func TestParseResponseCommentWithNestedPrimitiveTypeV3(t *testing.T) {
 	t.Parallel()
 
